@@ -118,5 +118,18 @@ class TraceMCPTests(unittest.TestCase):
         asyncio.run(run())
 
 
+class TraceMCPDemoTests(unittest.TestCase):
+    def test_public_demo_exercises_all_tools(self):
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "-B", str(TRACE_DIR / "examples/mcp_demo.py")],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("TRACE_DEMO=PASS (9/9 real MCP tools; local stdio)", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

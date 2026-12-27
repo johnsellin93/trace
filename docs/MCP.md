@@ -1,5 +1,7 @@
 # Trace MCP
 
+[Back to Trace](../README.md) · [Local demo](../examples/mcp_demo.py) · [Security](../SECURITY.md)
+
 Trace is a progressive evidence-acquisition CLI for debugging. Its optional
 MCP adapter enables an AI client to request the same native Trace evidence
 without manual copy/paste. It does not expose a generic terminal or execute
@@ -249,14 +251,19 @@ the server process restarts. Do not share session IDs between users.
 ## Tests
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -B -m unittest discover -s tests -v
 zsh -n trace
+bash -n install-mcp.sh
+.venv/bin/python -B examples/mcp_demo.py
 ```
 
 The tests exercise the installer with an offline recording tunnel double, the real Trace CLI, structured MCP initialization and calls,
 path and option rejection, source preservation, evidence deduplication, source
 hashes, session isolation and pagination. They do not measure model token
 usage or claim that one investigation style is always faster than another.
+The local demo calls each of the nine tools through a real MCP stdio connection,
+validates evidence and source hashes, and closes the session; it does not
+require a runtime key and does not prove a live ChatGPT tunnel connection.
 
 ## Context-transfer benchmark
 

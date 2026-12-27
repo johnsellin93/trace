@@ -1,0 +1,14 @@
+# Local Python and test state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local credentials/configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
