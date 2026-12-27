@@ -5,95 +5,173 @@ MCP adapter enables an AI client to request the same native Trace evidence
 without manual copy/paste. It does not expose a generic terminal or execute
 repository code.
 
-## Install
+## Before installing
 
-On the machine that owns the source repository, install Python 3.10+,
-`zsh`, `ripgrep`, and the usual Trace Unix dependencies (including awk, sed,
-perl and git/diff). Install Trace from this repository and the optional MCP
-dependency into a virtual environment:
+Run on the laptop, VM or other Linux host that can read the approved source
+directory. Use a dedicated unprivileged account, not root. Install Python
+3.10+ (including venv/pip), Bash, zsh, ripgrep, Git, awk, sed, Perl and diff.
+For example, on Debian/Ubuntu, an administrator can install the prerequisites:
 
 ```bash
-git clone https://github.com/johnsellin93/trace.git
+sudo apt install python3 python3-venv bash zsh ripgrep git perl diffutils
+```
+
+Clone a separate Trace checkout (during feature-branch preview):
+
+```bash
+git clone --branch feature/trace-mcp-tunnel https://github.com/johnsellin93/trace.git
 cd trace
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
-Keep the Trace installation outside the repository you want to inspect. Use a
-dedicated, trusted checkout with no credentials, production data or confidential
-files that should not enter the AI conversation.
+Choose a sanitized, trusted source directory. The source, Trace checkout and
+installer state must not overlap. The installer will not edit the source,
+install OS packages, modify shell startup files, or create system services.
+The Trace checkout must remain in place after installation.
 
-## Local MCP (Codex or another stdio client)
+## Option A: ChatGPT via OpenAI Secure MCP Tunnel
 
-Launch the server with an operator-selected repository directory:
+A tunnel provides private transport; Trace supplies the evidence tools. The
+server doesn't need a public endpoint or inbound internet access. Account and
+workspace permissions determine availability.
+
+### 1. Create a tunnel and restricted runtime key
+
+- Visit [Platform → Tunnels](https://platform.openai.com/settings/organization/tunnels).
+  Create a dedicated tunnel and associate it with the intended ChatGPT workspace
+  and Platform organization. Save its `tunnel_id`. Tunnel management requires
+  Tunnels Read + Manage; the runtime and plugin operator need Tunnels Read + Use.
+- Open [Runtime API keys](https://platform.openai.com/settings/organization/api-keys).
+  Create a restricted runtime key granting Tunnels Read + Use. Do not use
+  an organization admin key for the runtime.
+- Download the official [tunnel-client release](https://github.com/openai/tunnel-client/releases/latest)
+  for your operating system and architecture, and place the executable in your
+  PATH. Check the installed version's options with `tunnel-client help quickstart`.
+  Trace does not download the binary on your behalf.
+- Keep the runtime key private. Never pass it in command arguments, paste it into
+  ChatGPT, commit it, or use a key that grants broader permissions than needed.
+
+### 2. Install and start
+
+Replace the example source path and tunnel ID with your own:
 
 ```bash
-/path/to/trace/.venv/bin/python /path/to/trace/trace_mcp.py --root /path/to/approved-source
+bash install-mcp.sh --root /path/to/approved-source \
+  --tunnel-id tunnel_YOUR_ID --start
 ```
 
-This speaks MCP over **stdio**. It is not an interactive CLI, HTTP service, or
-public endpoint. Configure your MCP client with that absolute executable path
-and the arguments (script path and `--root`, followed by the approved
-source directory). For clients that support a JSON stdio configuration:
+The installer creates a new private state directory, installs the MCP SDK into
+a venv, and tests actual stdio tool discovery and session start/close. It then
+configures the official tunnel client, runs its diagnostics, and starts the
+connection in the foreground. Enter the key at the hidden local prompt;
+alternatively supply `CONTROL_PLANE_API_KEY` through a trusted environment.
+Trace does not write the key to disk. The MCP subprocess starts with a stripped
+environment and private working directory, not the tunnel's credentials.
+
+The default state directory is `${XDG_DATA_HOME:-$HOME/.local/share}/trace-mcp/trace-mcp`.
+Choose `--profile another-name` for another independent installation. Existing
+installations are not overwritten. Tunnel mode requires a state path without
+spaces or shell metacharacters. The source directory itself may contain spaces.
+
+Omit `--start` to configure the profile without launching a connection.
+
+### 3. Register the private plugin in ChatGPT
+
+Keep the tunnel running throughout tool discovery.
+
+1. Open [ChatGPT Plugins](https://chatgpt.com/plugins).
+2. Select the plus button and **Add custom MCP server**.
+3. Name it `Trace`, select **Tunnel** for the connection, and choose the
+   tunnel you created (or enter its ID).
+4. Choose the appropriate server authentication. Trace's local stdio server
+   does not expose a separate OAuth service; use No authentication only for the
+   intended private, access-controlled tunnel. Review the risk warning and
+   create/install the plugin. Do not expose it publicly.
+5. Review the nine tools listed below. Start a new conversation and select
+   the Trace plugin with `@`.
+
+Try: *Use Trace to start an investigation, index the relevant subtree, gather
+a batch of evidence and identify the root cause without changing any files.*
+
+An installer smoke test alone is not proof of a working ChatGPT connection.
+Confirm that an actual call to `trace_session` and then `trace_batch` succeeds.
+
+### 4. Stop, restart and refresh
+
+- Stop the foreground tunnel with Ctrl+C in its terminal.
+- Start it again using the `run-tunnel` path printed by the installer, for
+  example `"$HOME/.local/share/trace-mcp/trace-mcp/run-tunnel"`. It runs
+  doctor before starting the named profile and securely prompts for the runtime
+  key if needed. Do not rerun the installer just to restart.
+- For a source or tool-schema update, stop the old process and review/update the
+  trusted Trace checkout. If dependency requirements changed, explicitly update
+  the installation venv. Restart using the same `run-tunnel`.
+- Open [ChatGPT plugin settings](https://chatgpt.com/#settings/Connectors),
+  select the Trace plugin's details, and use **Refresh** to rediscover its
+  current tools, descriptions and instructions. The tunnel must be running.
+  In managed workspaces follow the admin's tool discovery/refresh controls.
+- Start a fresh conversation, select Trace again, and test the tools. The
+  in-memory evidence sessions from before the restart are no longer available.
+
+After stopping a tunnel, remove its plugin from ChatGPT if no longer needed.
+If appropriate, revoke the dedicated runtime key and delete the dedicated
+tunnel using Platform settings. The local installation can be removed by
+deleting only its named state directory after confirming its path; this
+does not remove the approved source or CLI checkout.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Tunnel not listed in ChatGPT | The intended workspace association and Tunnels Read + Use |
+| Runtime authentication fails | Restricted runtime key, correct organization, no accidental admin key |
+| MCP initialization fails | Run the installer discovery test; inspect tunnel-client doctor and native dependencies |
+| Tools are outdated or missing | Restart runtime, refresh plugin details, select Trace in a fresh conversation |
+| Request times out | Check client readiness and logs; narrow the evidence request to a smaller subtree |
+| Installation exists | Use its printed launcher or choose a new profile; never automatically overwrite it |
+
+The official client may expose loopback health endpoints; use its startup
+output and `/readyz` to check readiness. These are local operator endpoints,
+not the MCP connection address.
+
+References: [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels),
+[tunnel-client onboarding](https://github.com/openai/tunnel-client/blob/master/docs/onboarding.md),
+[Connect to ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt),
+[Manage/refresh custom MCP tools](https://developers.openai.com/api/docs/guides/custom-mcp-server).
+
+## Option B: local MCP (Codex or another stdio client)
+
+No tunnel, Platform runtime key or ChatGPT plugin is needed for local stdio:
+
+```bash
+bash install-mcp.sh --root /path/to/approved-source
+```
+
+Use the printed `stdio.json` in a compatible local MCP client. The
+`mcp-server` executable is a stdio transport endpoint, not an interactive CLI
+or HTTP server. For example, a JSON-configured client can point at the
+absolute path printed by the installer:
 
 ```json
 {
   "mcpServers": {
     "trace": {
-      "command": "/path/to/trace/.venv/bin/python",
-      "args": [
-        "/path/to/trace/trace_mcp.py",
-        "--root",
-        "/path/to/approved-source"
-      ]
+      "command": "/home/your-user/.local/share/trace-mcp/trace-mcp/mcp-server",
+      "args": []
     }
   }
 }
 ```
 
-## ChatGPT via OpenAI Secure MCP Tunnel
-
-A tunnel provides private transport; Trace supplies the evidence tools. No
-inbound port or public Trace endpoint is required.
-
-1. Install OpenAI's official [tunnel-client](https://github.com/openai/tunnel-client)
-   on the machine that can reach the source. Follow the
-   [Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
-   to create a tunnel, associate it with the intended workspace, and obtain a
-   runtime key with the appropriate tunnel permissions.
-2. Initialize the client's stdio profile. Substitute your actual absolute paths
-   and tunnel ID. Keep the runtime key in a protected environment or credential
-   store, never in the repository or a chat.
+If managing the MCP environment yourself, you can still use the native server:
 
 ```bash
-tunnel-client init \
-  --sample sample_mcp_stdio_local \
-  --profile trace-mcp \
-  --tunnel-id YOUR_TUNNEL_ID \
-  --mcp-command '/path/to/trace/.venv/bin/python /path/to/trace/trace_mcp.py --root /path/to/approved-source'
-
-tunnel-client doctor --profile trace-mcp --explain
-tunnel-client run --profile trace-mcp
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-mcp.txt
+.venv/bin/python -B trace_mcp.py --root /path/to/approved-source
 ```
 
-Supply the authenticated runtime environment as described in the official
-guide. The operator controls the server process lifetime. The Trace subprocess
-does not receive the tunnel client's API key.
-
-3. In ChatGPT on the web, open Plugins, select the plus button, choose **Add
-   custom MCP server**, and select **Tunnel** as the connection. Select or
-   enter the corresponding tunnel ID, review permissions and discover the
-   tools. Availability depends on your plan, account and workspace policies.
-4. Start a fresh conversation, select the private Trace plugin, and ask it to
-   start an investigation. Example:
-
-> Investigate why a regression occurs using Trace. Start a session, index the
-> relevant subtree, gather a batch of targeted evidence, and summarize the
-> root cause. Do not modify the source.
-
-See the [official connection instructions](https://developers.openai.com/plugins/deploy/connect-chatgpt)
-for provider-side setup and troubleshooting. The repository test suite checks
-the MCP stdio transport; the operator must verify their live tunnel connection.
+Run it from a trusted directory with a minimal environment. This manual
+approach does not include the installer's private launcher.
 
 ## Tools
 
@@ -175,7 +253,7 @@ the server process restarts. Do not share session IDs between users.
 zsh -n trace
 ```
 
-The tests exercise the real Trace CLI, structured MCP initialization and calls,
+The tests exercise the installer with an offline recording tunnel double, the real Trace CLI, structured MCP initialization and calls,
 path and option rejection, source preservation, evidence deduplication, source
 hashes, session isolation and pagination. They do not measure model token
 usage or claim that one investigation style is always faster than another.

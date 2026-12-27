@@ -1,26 +1,81 @@
 # Trace
 
-**Evidence-driven AI debugging, from your terminal or through MCP.**
+**Evidence-first debugging for ChatGPT and MCP clients — directly on your own machine.**
 
-## New: Trace MCP
-
-Use Trace in an AI client without manually moving terminal output. The optional
-read-only MCP adapter exposes the native evidence engine through a local stdio
-connection or the OpenAI Secure MCP Tunnel.
-
-- Targeted source search, function indexing and complete symbol extraction
-- Batched evidence requests, isolated investigation sessions, and deduplication
-- Source hashes and paginated evidence instead of repeated context dumps
-- Operator-selected source root; no unrestricted shell or source writes
+Trace gives an AI targeted, reproducible code evidence instead of an unrestricted
+terminal or repeated repository dumps. Connect the native Trace engine through
+a local MCP client or OpenAI's Secure MCP Tunnel. The existing terminal and
+clipboard workflow stays available.
 
 ```text
-ChatGPT / Codex → MCP (local or private tunnel) → Trace → approved source
+ChatGPT ── Secure MCP Tunnel ── Trace MCP ── approved source on your host
+                                   │
+                      Search → Index → Extract → Verify
+                                   │
+                          evidence IDs + hashes
 ```
 
-[Set up Trace MCP, including the Secure MCP Tunnel](docs/MCP.md).
+- **Remote investigation:** the source search and extraction run on your host;
+  the selected evidence is returned to the AI. No public inbound endpoint needed.
+- **Evidence-first:** index functions, extract complete symbols, compare versions
+  or batch up to eight targeted requests.
+- **Less repeated context:** session-scoped evidence IDs, pagination,
+  deduplication and source SHA-256 provenance.
+- **Controlled scope:** one operator-approved source root, no shell execution
+  tool, no source modification tool, no automatic GitHub or production access.
 
-The original CLI and clipboard workflow remain available. Trace MCP is an
-optional integration, not a replacement for the investigation protocol.
+In a reproducible synthetic ten-read benchmark, Trace MCP returned **81.82% less
+evidence text** (9,780 vs 53,790 bytes) than resending the accumulated
+evidence each round. This is not a measurement of model tokens, AI usage, or cost.
+[Reproduce the benchmark](docs/MCP.md#context-transfer-benchmark).
+
+## Get started with MCP
+
+Install Python 3.10+, zsh, ripgrep, Git and the standard Unix tools. Clone Trace
+into a dedicated directory separate from the source you want to inspect.
+
+During the feature-branch preview:
+
+```bash
+git clone --branch feature/trace-mcp-tunnel https://github.com/johnsellin93/trace.git
+cd trace
+```
+
+**ChatGPT (private tunnel):** create a tunnel in
+[OpenAI Platform](https://platform.openai.com/settings/organization/tunnels),
+install the official [tunnel-client](https://github.com/openai/tunnel-client/releases/latest)
+and create a restricted runtime key. Then run this as an unprivileged user:
+
+```bash
+bash install-mcp.sh --root /path/to/approved-source --tunnel-id tunnel_YOUR_ID --start
+```
+
+The installer creates an isolated Python environment, checks real MCP tool
+discovery, configures a private tunnel profile and starts the client.
+It prompts for the runtime key locally if needed. No key is saved by Trace.
+
+Keep the tunnel running, then open [ChatGPT Plugins](https://chatgpt.com/plugins)
+and add a private custom MCP server using the tunnel. See the [complete setup,
+refresh and troubleshooting guide](docs/MCP.md).
+
+**Local MCP (no tunnel or OpenAI runtime key needed):**
+
+```bash
+bash install-mcp.sh --root /path/to/approved-source
+```
+
+Use the printed stdio configuration in your MCP client.
+
+Try asking the AI:
+
+> Use Trace to investigate this regression. Start a session, index the relevant
+> functions, batch the evidence requests, verify the cause and propose a fix.
+> Do not change the source.
+
+## Manual terminal workflow
+
+Already use Trace from the terminal? Nothing changes: follow the
+[CLI installation instructions](#install) or continue with the workflow below.
 
 ## Investigate any codebase, one piece of evidence at a time.
 
@@ -162,9 +217,9 @@ It needs the right evidence at the right time.**
 
 ---
 
-## Quick Start
+## Manual quick start
 
-Want to try Trace? Follow the [installation instructions](#install) to get started.
+For the original CLI, follow the [installation instructions](#install). For the MCP workflow, use [Get started with MCP](#get-started-with-mcp).
 
 ---
 
