@@ -1,6 +1,12 @@
-# Trace
+# Trace MCP
 
-**Give your AI the right code evidence, not the entire repository.**
+**Connect ChatGPT directly to your terminal.**
+
+Bring AI-assisted debugging to your own machine or VM.
+Trace MCP lets ChatGPT investigate your codebase using
+targeted, verifiable source evidence — without manually
+copying and pasting entire files.
+
 
 Trace is an evidence-first debugging engine for ChatGPT and MCP clients. It
 runs on your own machine or VM and returns targeted source evidence with
