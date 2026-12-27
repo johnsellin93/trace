@@ -1302,7 +1302,9 @@ trace_run_structured_extract() {
 
     local preserved_copy_target="none"
 
-    if [[ -n "${TMUX:-}" ]] &&
+    if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+      :
+    elif [[ -n "${TMUX:-}" ]] &&
        command -v tmux >/dev/null 2>&1; then
       tmux load-buffer "$context_file"
       preserved_copy_target="tmux buffer"
@@ -1363,7 +1365,9 @@ trace_run_structured_extract() {
 
   local copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] &&
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] &&
      command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
@@ -1776,7 +1780,9 @@ trace_run_repo_diff() {
 
   local copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] &&
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] &&
      command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
@@ -2034,7 +2040,9 @@ trace_run_symbol_diff() {
 
   local copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] &&
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] &&
      command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
@@ -2165,7 +2173,9 @@ trace_run_file_diff() {
 
   local copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 &&
@@ -2519,7 +2529,9 @@ if [[ "${1:-}" == "--tree" ]]; then
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -2771,7 +2783,9 @@ if [[ "${1:-}" == "--context" ]]; then
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -2894,7 +2908,9 @@ if [[ "${1:-}" == "--symbol" ]]; then
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -3658,7 +3674,9 @@ if [[ "${1:-}" == "--functions" ]]; then
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -3820,7 +3838,9 @@ if [[ "${1:-}" == "--snapshot" ]]; then
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -3965,7 +3985,9 @@ if [[ ! -t 0 ]]; then
 
     copy_target="none"
 
-    if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+    if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+      :
+    elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
       tmux load-buffer "$context_file"
       copy_target="tmux buffer"
     elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -4074,7 +4096,9 @@ if [[ $# -ge 3 ]] \
 
   copy_target="none"
 
-  if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+  if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+    :
+  elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
     tmux load-buffer "$context_file"
     copy_target="tmux buffer"
   elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
@@ -4263,7 +4287,9 @@ fi
 
 copy_target="none"
 
-if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+if [[ "${TRACE_NO_CLIPBOARD:-0}" == "1" ]]; then
+  :
+elif [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
   tmux load-buffer "$context_file"
   copy_target="tmux buffer"
 elif command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then

@@ -1,6 +1,26 @@
 # Trace
 
-**Your coding friend in the terminal.**
+**Evidence-driven AI debugging, from your terminal or through MCP.**
+
+## New: Trace MCP
+
+Use Trace in an AI client without manually moving terminal output. The optional
+read-only MCP adapter exposes the native evidence engine through a local stdio
+connection or the OpenAI Secure MCP Tunnel.
+
+- Targeted source search, function indexing and complete symbol extraction
+- Batched evidence requests, isolated investigation sessions, and deduplication
+- Source hashes and paginated evidence instead of repeated context dumps
+- Operator-selected source root; no unrestricted shell or source writes
+
+```text
+ChatGPT / Codex → MCP (local or private tunnel) → Trace → approved source
+```
+
+[Set up Trace MCP, including the Secure MCP Tunnel](docs/MCP.md).
+
+The original CLI and clipboard workflow remain available. Trace MCP is an
+optional integration, not a replacement for the investigation protocol.
 
 ## Investigate any codebase, one piece of evidence at a time.
 
